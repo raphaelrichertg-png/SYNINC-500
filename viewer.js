@@ -4,7 +4,7 @@ import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
-const OWNER = 'valette', REPO = 'SYNINC-500', BRANCH = 'main';
+const OWNER = 'raphaelrichertg-png', REPO = 'SYNINC-500', BRANCH = 'main';
 const MESH_DIR = 'meshes/';
 const MESH_RE = /\.(obj|stl|ply)$/i;
 
