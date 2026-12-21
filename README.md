@@ -11,9 +11,7 @@ The shapes are generated with DeepSDF latent interpolation: a DeepSDF model trai
 
 ## Visualisation
 
-> Online viewer: hosted with GitHub Pages — see the **Website** link in this repository's About section on the repo page (it points to the live site for whatever account hosts this repo).
-
-The live URL follows the `https://<owner>.github.io/SYNINC-500/` convention; it is deliberately not hardcoded here so forks and upstream pull requests keep a stable README diff.
+> https://raphaelrichertg-png.github.io/SYNINC-500/
 
 Static three.js viewer: browse the surfaces, rotate/zoom, adjust opacity and wireframe, display several surfaces side by side.
 
