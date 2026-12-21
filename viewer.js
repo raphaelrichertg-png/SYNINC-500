@@ -31,6 +31,7 @@ class Cell {
     this.close.textContent = '×';
     this.el.append(this.label, this.close);
     gridEl.appendChild(this.el);
+    cells.add(this);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio);
@@ -52,17 +53,16 @@ class Cell {
     this.name = null;
 
     this.controls.addEventListener('change', () => {
-      if (linkEl.checked) {
-        camState.target.copy(this.controls.target);
-        camState.position.copy(this.camera.position);
-        for (const c of cells) if (c !== this) {
-          c.camera.position.copy(this.camera.position);
-          c.controls.target.copy(this.controls.target);
-          c.controls.update();
-        }
-      }
+      camState.target.copy(this.controls.target);
+      camState.position.copy(this.camera.position);
+      syncCamerasFrom(this);
     });
-    this.close.onclick = () => { this.el.remove(); this.renderer.dispose(); cells.delete(this); };
+    this.close.onclick = () => {
+      this.el.remove(); this.renderer.dispose(); cells.delete(this);
+      if (cells.size === 0) { camState.target.set(0, 0, 0); camState.position.set(0, 0, 2); }
+      autoGrid();
+      renderList(document.getElementById('search').value);
+    };
 
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(this.el);
@@ -94,15 +94,24 @@ class Cell {
     this.controls.update();
     camState.target.copy(this.controls.target);
     camState.position.copy(this.camera.position);
-    if (linkEl.checked) for (const c of cells) if (c !== this) {
-      c.camera.position.copy(this.camera.position);
-      c.controls.target.copy(this.controls.target);
-      c.camera.near = this.camera.near; c.camera.far = this.camera.far;
-      c.camera.updateProjectionMatrix();
-      c.controls.update();
-    }
+    syncCamerasFrom(this);
   }
   render() { this.renderer.render(this.scene, this.camera); }
+}
+
+let camSyncing = false;
+function syncCamerasFrom(source) {
+  if (!linkEl.checked || camSyncing) return;
+  camSyncing = true;
+  for (const c of cells) {
+    if (c === source) continue;
+    c.camera.position.copy(source.camera.position);
+    c.controls.target.copy(source.controls.target);
+    c.camera.near = source.camera.near; c.camera.far = source.camera.far;
+    c.camera.updateProjectionMatrix();
+    c.controls.update();
+  }
+  camSyncing = false;
 }
 
 const cells = new Set();
@@ -203,6 +212,7 @@ function pickCell() {
   for (const c of cells) if (c.name === null) return c;
   const c = new Cell();
   c.resize();
+  autoGrid();
   return c;
 }
 
@@ -239,7 +249,7 @@ function renderList(filter) {
     li.onclick = () => {
       statusEl.textContent = 'Loading ' + name + '…';
       loadInto(pickCell(), name)
-        .then(info => statusEl.textContent = name + ' — ' + info)
+        .then(info => { statusEl.textContent = name + ' — ' + info; renderList(document.getElementById('search').value); })
         .catch(e => { statusEl.textContent = 'Load error: ' + e.message; console.error(e); });
     };
     listEl.appendChild(li);
@@ -252,6 +262,19 @@ function setGrid(n) {
   setTimeout(() => { for (const c of cells) c.resize(); }, 60);
 }
 gridSel.onchange = () => setGrid(+gridSel.value);
+
+// pick a grid that fits the open cells; grows into columns (vertical split)
+function gridForCount(n) {
+  if (n <= 1) return 1;
+  if (n <= 2) return 2;
+  if (n <= 4) return 4;
+  return 6;
+}
+function autoGrid() {
+  const g = gridForCount(cells.size);
+  gridSel.value = String(g);
+  setGrid(g);
+}
 
 document.getElementById('reset').onclick = () => { for (const c of cells) c.frame(); };
 
@@ -266,6 +289,7 @@ document.getElementById('reset').onclick = () => { for (const c of cells) c.fram
       statusEl.textContent = 'Loading ' + meshes[0] + '…';
       const info = await loadInto(c, meshes[0]);
       statusEl.textContent = meshes[0] + ' — ' + info;
+      renderList('');
     } else statusEl.textContent = 'meshes/ folder is empty.';
   } catch (e) {
     statusEl.textContent = 'Error: ' + e.message;

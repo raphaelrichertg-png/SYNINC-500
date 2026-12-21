@@ -6,7 +6,7 @@ The shapes are generated with DeepSDF latent interpolation: a DeepSDF model trai
 
 ## Contents
 
-- `meshes/` — the 500 surfaces (`.ply`)
+- `meshes/` — the incisor surfaces (`.ply`, 81 currently present)
 - `index.html`, `viewer.js`, `style.css` — online 3D viewer (GitHub Pages)
 
 ## Visualisation
