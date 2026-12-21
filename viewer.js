@@ -60,6 +60,7 @@ class Cell {
     this.close.onclick = () => {
       this.el.remove(); this.renderer.dispose(); cells.delete(this);
       if (cells.size === 0) { camState.target.set(0, 0, 0); camState.position.set(0, 0, 2); }
+      autoGrid();
       renderList(document.getElementById('search').value);
     };
 
@@ -211,6 +212,7 @@ function pickCell() {
   for (const c of cells) if (c.name === null) return c;
   const c = new Cell();
   c.resize();
+  autoGrid();
   return c;
 }
 
@@ -260,6 +262,19 @@ function setGrid(n) {
   setTimeout(() => { for (const c of cells) c.resize(); }, 60);
 }
 gridSel.onchange = () => setGrid(+gridSel.value);
+
+// pick a grid that fits the open cells; grows into columns (vertical split)
+function gridForCount(n) {
+  if (n <= 1) return 1;
+  if (n <= 2) return 2;
+  if (n <= 4) return 4;
+  return 6;
+}
+function autoGrid() {
+  const g = gridForCount(cells.size);
+  gridSel.value = String(g);
+  setGrid(g);
+}
 
 document.getElementById('reset').onclick = () => { for (const c of cells) c.frame(); };
 
